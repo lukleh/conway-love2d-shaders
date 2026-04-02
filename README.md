@@ -1,11 +1,44 @@
-### Conway's Game of Life
+# Conway's Game of Life in LÖVE
 
+An old LÖVE / shader experiment that uses the GPU as the simulation engine for
+a cellular automaton.
 
-Cellular automaton in LÖVE2D using OpenGL Shaders as simulation engine
+The project has been lightly updated so it runs against current LÖVE 11.x
+instead of relying on pre-11 APIs.
 
-File to run [conway-shader.love](https://github.com/lukleh/conway-love2d-shaders/raw/master/conway-shader.love)
+## Run
 
-Download the [LÖVE2D](https://love2d.org/) framework to run the simulation, if you don't have it already.
+With LÖVE 11.x installed:
 
-![](https://github.com/lukleh/conway-love2d-shaders/blob/master/screenshot.PNG)
+```bash
+love .
+```
 
+You can also run the packaged
+[`conway-shader.love`](https://github.com/lukleh/conway-love2d-shaders/raw/master/conway-shader.love)
+file directly.
+
+## Controls
+
+- `space`: pause or resume
+- `enter`: advance a single generation
+- `r`: reseed with a random board
+- `c`: clear the board
+- `f`: toggle fullscreen
+- mouse click: toggle a cell
+- `q`: quit
+
+## Modernization notes
+
+- Color handling was updated for the LÖVE 11.x `0..1` color range.
+- Canvas creation now uses the current settings-table API.
+- If `rgba16f` canvases are not supported, the code falls back to a normal
+  canvas format.
+- Legacy APIs that break on modern LÖVE, such as `setPointStyle`,
+  `Canvas:getPixel`, and `Canvas:clear`, were replaced with current equivalents.
+- The repo stays intentionally small; this is still a compact demo, not a full
+  engine or framework example.
+
+## Screenshot
+
+![Simulation screenshot](screenshot.PNG)

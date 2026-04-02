@@ -1,24 +1,60 @@
 
 CONWAY_DIM = 100
 
+local function pick_canvas_format()
+	local formats = love.graphics.getCanvasFormats()
+	if formats.rgba16f then
+		return "rgba16f"
+	end
+
+	return "normal"
+end
+
+local function clear_canvas(target)
+	love.graphics.setCanvas(target)
+	love.graphics.clear(0, 0, 0, 1)
+	love.graphics.setCanvas()
+end
+
+local function draw_cell(x, y, alive)
+	if alive then
+		love.graphics.setColor(1, 1, 1, 1)
+	else
+		love.graphics.setColor(0, 0, 0, 1)
+	end
+
+	love.graphics.points(x + 0.5, y + 0.5)
+end
+
+local function cell_is_alive(target, x, y)
+	local pixel = target:newImageData()
+	return pixel:getPixel(x, y) >= 0.5
+end
+
 function love.load()
 
-	love.window.setMode(800, 600, {resizable = true})
-	love.graphics.setPointStyle("rough")
+	love.window.setMode(800, 600, {resizable = true, highdpi = true, msaa = 4})
 	compute_scale()
 
 	myShader = make_shader()
 
 	start_random()
 
-	love.graphics.setBackgroundColor(64, 64, 64)
+	love.graphics.setBackgroundColor(0.25, 0.25, 0.25, 1)
 
  	myShader:send('res', 1 / CONWAY_DIM)
 
-	canvas = love.graphics.newCanvas(CONWAY_DIM, CONWAY_DIM, 'hdr')
+	local canvas_format = pick_canvas_format()
+	canvas = love.graphics.newCanvas(CONWAY_DIM, CONWAY_DIM, {
+		format = canvas_format,
+		readable = true
+	})
 	canvas:setFilter( 'nearest', 'nearest' )
 
-	canvas2 = love.graphics.newCanvas(CONWAY_DIM, CONWAY_DIM, 'hdr')
+	canvas2 = love.graphics.newCanvas(CONWAY_DIM, CONWAY_DIM, {
+		format = canvas_format,
+		readable = true
+	})
 	canvas2:setFilter( 'nearest', 'nearest' )
 
 	love.graphics.setCanvas(canvas)
@@ -38,13 +74,12 @@ end
 
 
 function seed_conway()
-	love.graphics.setColor(255, 255, 255, 255)
 	local x = CONWAY_DIM * CONWAY_DIM / 5
 	local i
     for i = 0, x do
-        local x = math.random(0, CONWAY_DIM)
-        local y = math.random(0, CONWAY_DIM)
-        love.graphics.point(x + 0.5, y + 0.5)
+        local x = math.random(0, CONWAY_DIM - 1)
+        local y = math.random(0, CONWAY_DIM - 1)
+        draw_cell(x, y, true)
     end
 end
 
@@ -62,16 +97,9 @@ function love.mousepressed(x, y, button)
     can_y = math.floor(can_y)
     print(can_x, can_y)
     if can_y > -1 and can_x > -1 then
+    	local alive = cell_is_alive(canvas, can_x, can_y)
     	love.graphics.setCanvas(canvas)
-
-    	r, g, b, a = canvas:getPixel( can_x, can_y )
-    	print(r, g, b, a)
-    	if r == 0 then
-    		love.graphics.setColor(255, 255, 255)
-    	else
-    		love.graphics.setColor(0, 0, 0)
-    	end
-    	love.graphics.point(can_x, can_y)
+    	draw_cell(can_x, can_y, not alive)
     	love.graphics.setCanvas()
     end
 end
@@ -85,7 +113,7 @@ function love.keypressed(key)
    	end
     
    	if key_down == 'r' then
-	    canvas:clear(0, 0, 0, 255)
+	    clear_canvas(canvas)
 	    love.graphics.setCanvas(canvas)
 		seed_conway()
 		love.graphics.setCanvas()
@@ -97,7 +125,7 @@ function love.keypressed(key)
 	end
 
 	if key_down == 'c' then
-		canvas:clear(0, 0, 0, 255)
+		clear_canvas(canvas)
 		generation = 0
 	end
 
@@ -119,7 +147,7 @@ end
 
 function love.draw()
 
-	love.graphics.setColor(255,255,255,255)
+	love.graphics.setColor(1, 1, 1, 1)
 	love.graphics.print("FPS: " .. fps, 10, 10)
 	love.graphics.print("gen " .. generation, 10, 30)
 	love.graphics.print("f: fullscreen", 10, 50)
@@ -140,7 +168,7 @@ function love.draw()
 	love.graphics.setShader()
 	love.graphics.setCanvas()
 
-	canvas:clear(0, 0, 0, 255)
+	clear_canvas(canvas)
 
 	love.graphics.setCanvas(canvas)
 	love.graphics.draw( canvas2 )
@@ -157,7 +185,7 @@ end
 
 function compute_scale()
 	local width, height = love.graphics.getDimensions() 
-	scale = math.floor(math.min(width / CONWAY_DIM, height / CONWAY_DIM))
+	scale = math.max(1, math.floor(math.min(width / CONWAY_DIM, height / CONWAY_DIM)))
 	con_pos_x = width / 2 - scale * CONWAY_DIM / 2
 	con_pos_y = height /2 - scale * CONWAY_DIM / 2
 end
