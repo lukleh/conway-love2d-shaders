@@ -6,6 +6,10 @@ a cellular automaton.
 The project has been lightly updated so it runs against current LÖVE 11.x
 instead of relying on pre-11 APIs.
 
+## Screenshot
+
+![Simulation screenshot](screenshot.png)
+
 ## Run
 
 With LÖVE 11.x installed:
@@ -47,7 +51,3 @@ file directly.
   room for the simulation itself.
 - The repo stays intentionally small; this is still a compact demo, not a full
   engine or framework example.
-
-## Screenshot
-
-![Simulation screenshot](screenshot.png)
