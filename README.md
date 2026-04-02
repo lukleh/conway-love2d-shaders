@@ -22,10 +22,12 @@ file directly.
 
 - `space`: pause or resume
 - `enter`: advance a single generation
+- `[` / `]` or up/down: decrease or increase simulation speed
 - `r`: reseed with a random board
 - `c`: clear the board
 - `f`: toggle fullscreen
 - mouse click: toggle a cell
+- click a pattern button: clear the board and load a preset
 - `q`: quit
 
 ## Modernization notes
@@ -36,6 +38,10 @@ file directly.
   canvas format.
 - Legacy APIs that break on modern LÖVE, such as `setPointStyle`,
   `Canvas:getPixel`, and `Canvas:clear`, were replaced with current equivalents.
+- Simulation speed is now decoupled from the frame rate, so it no longer runs
+  at one generation per rendered frame.
+- The shader rule has been normalized to standard Conway Life (`B3/S23`) so the
+  included classic presets behave as expected.
 - The repo stays intentionally small; this is still a compact demo, not a full
   engine or framework example.
 
