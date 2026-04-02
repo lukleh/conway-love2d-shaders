@@ -1,8 +1,8 @@
 CONWAY_DIM = 100
 
 local UI_PADDING = 12
-local INFO_PANEL_WIDTH = 170
-local PATTERN_PANEL_WIDTH = 190
+local SIDE_PANEL_WIDTH = 220
+local CONTROLS_PANEL_HEIGHT = 230
 local BUTTON_HEIGHT = 42
 local BUTTON_GAP = 8
 local DEFAULT_STEPS_PER_SECOND = 12
@@ -32,43 +32,29 @@ local pattern_buttons = {}
 
 local patterns = {
 	{
-		id = "glider",
-		label = "Glider",
-		rows = {
-			".O.",
-			"..O",
-			"OOO"
-		}
-	},
-	{
-		id = "blinker",
-		label = "Blinker",
-		rows = {
-			"OOO"
-		}
-	},
-	{
-		id = "toad",
-		label = "Toad",
-		rows = {
-			".OOO",
-			"OOO."
-		}
-	},
-	{
-		id = "beacon",
-		label = "Beacon",
-		rows = {
-			"OO..",
-			"OO..",
-			"..OO",
-			"..OO"
-		}
+		id = "simkin",
+		label = "Simkin gun",
+		rle = "2o5b2o$2o5b2o2$4b2o$4b2o5$22bo3bo$21bo4b2o$20b2o5b2o2b2o$21b2o4bo3b2o$22bo!"
 	},
 	{
 		id = "gosper",
 		label = "Gosper gun",
 		rle = "24bo11b$22bobo11b$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o14b$2o8bo3bob2o4bobo11b$10bo5bo7bo11b$11bo3bo20b$12b2o!"
+	},
+	{
+		id = "twogun",
+		label = "Twin guns",
+		rle = "27bo$27b4o$11bo16b4o$10bobo5b2o8bo2bo5b2o$3b2o3b2o3bo14b4o5b2o$3b2o3b2o3bo4bobob2o3b4o$8b2o3bo5b2o3bo2bo$10bobo10bo$11bo8bo2bo2$26bobo$28bo$24bo$26bo$25bo2$11b2o$11b2o4bo$2o6b2o6b5ob2o$2o5b3o5bo2b2o4bo$8b2o5b2o8bo12bo$11b2o4bo7bo10bobo$11b2o12bo11b2o$24bo8b2o$22b2o9bobo$35bo$35b2o!"
+	},
+	{
+		id = "p156",
+		label = "P156 8-gun",
+		rle = "20b2o$20b2o$6b2o$5b2o$7bo$3bo$2b2o18b2o$2bobo17bo$22bo$23bo9$32bo2bo$33b3o$2o38b2o$2o38b2o$6b3o$6bo2bo9$18bo$19bo$19bo17bobo$18b2o18b2o$38bo$34bo$35b2o$34b2o$20b2o$20b2o!"
+	},
+	{
+		id = "lwss_tagalong",
+		label = "LWSS train",
+		rle = "21bo3b$18b4o3b$13bo2bob2o5b$13bo11b$4o8bo3bob2o5b$o3bo5b2ob2obobob5o$o9b2obobobo2b5o$bo2bo2b2o2bo3b3o2bob2ob$6bo2bob2o12b$6bo4b2o12b$6bo2bob2o12b$bo2bo2b2o2bo3b3o2bob2ob$o9b2obobobo2b5o$o3bo5b2ob2obobob5o$4o8bo3bob2o5b$13bo11b$13bo2bob2o5b$18b4o3b$21bo!"
 	}
 }
 
@@ -242,7 +228,7 @@ local function build_pattern_buttons()
 			pattern = pattern,
 			x = pattern_panel_x,
 			y = pattern_panel_y + 32 + (index - 1) * (BUTTON_HEIGHT + BUTTON_GAP),
-			w = PATTERN_PANEL_WIDTH,
+			w = SIDE_PANEL_WIDTH,
 			h = BUTTON_HEIGHT
 		}
 	end
@@ -264,7 +250,7 @@ function compute_scale()
 	local width, height = love.graphics.getDimensions()
 	local available_width = math.max(
 		1,
-		width - INFO_PANEL_WIDTH - PATTERN_PANEL_WIDTH - UI_PADDING * 4
+		width - SIDE_PANEL_WIDTH - UI_PADDING * 3
 	)
 	local available_height = math.max(1, height - UI_PADDING * 2)
 
@@ -276,12 +262,11 @@ function compute_scale()
 
 	info_panel_x = UI_PADDING
 	info_panel_y = UI_PADDING
+	pattern_panel_x = UI_PADDING
+	pattern_panel_y = info_panel_y + CONTROLS_PANEL_HEIGHT + UI_PADDING
 
-	con_pos_x = INFO_PANEL_WIDTH + UI_PADDING * 2 + math.floor((available_width - board_size) / 2)
+	con_pos_x = SIDE_PANEL_WIDTH + UI_PADDING * 2 + math.floor((available_width - board_size) / 2)
 	con_pos_y = math.floor((height - board_size) / 2)
-
-	pattern_panel_x = con_pos_x + board_size + UI_PADDING
-	pattern_panel_y = UI_PADDING
 
 	build_pattern_buttons()
 end
@@ -346,7 +331,7 @@ local function draw_pattern_buttons()
 end
 
 local function draw_hud()
-	draw_panel(info_panel_x, info_panel_y, INFO_PANEL_WIDTH, 230, "Controls")
+	draw_panel(info_panel_x, info_panel_y, SIDE_PANEL_WIDTH, CONTROLS_PANEL_HEIGHT, "Controls")
 
 	local lines = {
 		"FPS: " .. fps,
@@ -367,10 +352,10 @@ local function draw_hud()
 		table.concat(lines, "\n"),
 		info_panel_x + 10,
 		info_panel_y + 34,
-		INFO_PANEL_WIDTH - 20
+		SIDE_PANEL_WIDTH - 20
 	)
 
-	draw_panel(pattern_panel_x, pattern_panel_y, PATTERN_PANEL_WIDTH, 32 + #pattern_buttons * (BUTTON_HEIGHT + BUTTON_GAP), "Patterns")
+	draw_panel(pattern_panel_x, pattern_panel_y, SIDE_PANEL_WIDTH, 32 + #pattern_buttons * (BUTTON_HEIGHT + BUTTON_GAP), "Patterns")
 	draw_pattern_buttons()
 end
 

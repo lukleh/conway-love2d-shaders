@@ -27,7 +27,7 @@ file directly.
 - `c`: clear the board
 - `f`: toggle fullscreen
 - mouse click: toggle a cell
-- click a pattern button: clear the board and load a preset
+- click a pattern button in the left panel: clear the board and load a preset
 - `q`: quit
 
 ## Modernization notes
@@ -42,6 +42,9 @@ file directly.
   at one generation per rendered frame.
 - The shader rule has been normalized to standard Conway Life (`B3/S23`) so the
   included classic presets behave as expected.
+- The preset list now focuses on more visually interesting guns and moving
+  patterns, and the pattern picker lives under the controls panel to leave more
+  room for the simulation itself.
 - The repo stays intentionally small; this is still a compact demo, not a full
   engine or framework example.
 
