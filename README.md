@@ -50,4 +50,4 @@ file directly.
 
 ## Screenshot
 
-![Simulation screenshot](screenshot.PNG)
+![Simulation screenshot](screenshot.png)
