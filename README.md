@@ -1,6 +1,8 @@
 # Conway's Game of Life in LÖVE
 
-An old LÖVE experiment that runs the Game of Life in a shader, so the GPU does the simulation.
+An old LÖVE experiment that runs the Game of Life in a shader, so the GPU does the simulation. You can
+pause it, step through it, change its speed, draw your own cells, or load well-known patterns such as
+glider guns.
 
 ![Simulation screenshot](screenshot.png)
 
